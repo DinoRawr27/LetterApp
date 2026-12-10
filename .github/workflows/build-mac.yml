@@ -1,0 +1,40 @@
+
+name: Build Mac Application
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build Mac App
+        run: |
+          pyinstaller --windowed \
+            --name "A Little Something for Bebee" \
+            --add-data "snoopy.png:." \
+            main.py
+
+      - name: Package Mac App
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/A Little Something for Bebee.app" \
+            "A-Little-Something-for-Bebee-macOS.zip"
+
+      - name: Upload finished application
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bebee-Mac-Application
+          path: A-Little-Something-for-Bebee-macOS.zip
